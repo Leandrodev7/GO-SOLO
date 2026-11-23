@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GO SOLO. Auditoria de dados sob seu controle.</title>
+  <meta name="description" content="O GO SOLO encontra duplicidades, divergências entre planilhas e campos inconsistentes, explica cada achado e deixa a decisão com você.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body id="topo">
+  <a class="skip" href="#main">Ir para o conteúdo</a>
+  <input id="file-input" type="file" accept=".csv,.xlsx,.xls" hidden aria-hidden="true">
+  <input id="compare-input" type="file" accept=".csv,.xlsx,.xls" hidden aria-hidden="true">
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="#topo" aria-label="GO SOLO, início">
+        <svg class="brand__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4.5" y="5" width="15" height="10" rx="1.5"/>
+          <path d="M3 18.5h18l-1.5-3.5H4.5L3 18.5Z"/>
+          <path d="M10 18.5h4"/>
+        </svg>
+        <span>GO SOLO</span>
+      </a>
+      <nav class="nav__links" aria-label="Seções desta página">
+        <a href="#achados">O que encontra</a>
+        <a href="#perguntas">Perguntas</a>
+      </nav>
+      <button class="btn btn--quiet nav__action" type="button" data-pick>Escolher arquivo</button>
+      <details class="nav-menu">
+        <summary>Menu</summary>
+        <div class="nav-menu__panel">
+          <a href="#achados">O que encontra</a>
+          <a href="#perguntas">Perguntas</a>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <h1 id="hero-title">Duplicidades e divergências, cada uma explicada</h1>
+          <p class="lead">Você revisa antes de qualquer correção.</p>
+          <div class="hero__actions">
+            <button class="btn btn--primary" type="button" data-pick>Escolher arquivo</button>
+            <button class="btn btn--quiet" type="button" data-compare>Comparar arquivo</button>
+          </div>
+          <p class="hero__note" role="status" data-file-status>CSV ou XLSX. Nada é enviado nem alterado.</p>
+          <label class="key-pick" id="key-pick" hidden>
+            Chave para comparar
+            <select id="key-select"></select>
+          </label>
+        </div>
+
+        <figure class="hero__figure" id="relatorio" data-slot="hero" data-kind="product" data-alt="Relatório de auditoria do GO SOLO com achados, motivos e situação de cada linha">
+          <div class="report" id="relatorio-conteudo" aria-label="Exemplo de relatório de auditoria">
+            <div class="report__head">
+              <span class="report__title">Relatório de auditoria</span>
+              <span class="measured report__file">clientes_exemplo.csv</span>
+            </div>
+            <div class="report__meta">
+              <span class="measured report__count">3 achados</span>
+              <span class="report__key" id="relatorio-chave" hidden></span>
+              <span>Lido às <span class="measured report__time">14:32</span></span>
+              <span class="report__by">Aguardando sua revisão</span>
+            </div>
+            <table class="report__table">
+              <thead>
+                <tr><th scope="col" data-label="Achado">Achado</th><th scope="col" data-label="Motivo">Motivo</th><th scope="col" data-label="Situação">Situação</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-label="Achado">Duplicidade provável</th>
+                  <td data-label="Motivo">example.com aparece nas linhas <span class="measured">12, 19 e 27</span> com nomes diferentes</td>
+                  <td data-label="Situação"><span class="chip chip--wait">Pendente</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-label="Achado">Divergência entre arquivos</th>
+                  <td data-label="Motivo">pedidos_abril.csv não tem <span class="measured">8 linhas</span> presentes em pedidos_março.csv</td>
+                  <td data-label="Situação"><span class="chip chip--wait">Pendente</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-label="Achado">Campo vazio</th>
+                  <td data-label="Motivo">Telefone em branco na linha <span class="measured">48</span></td>
+                  <td data-label="Situação"><span class="chip chip--done">Resolvido</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="report__focus" id="foco" hidden>
+            <span class="measured" id="foco-indice"></span>
+            <div class="report__focus-actions">
+              <button class="btn btn--quiet" id="foco-anterior" type="button">Anterior</button>
+              <button class="btn btn--quiet" id="foco-proximo" type="button">Próximo</button>
+            </div>
+          </div>
+          <div class="report__settled" id="conferencia" hidden></div>
+          <figcaption class="report__foot" id="relatorio-nota">Exemplo com dados fictícios de clientes_exemplo.csv.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section--band" id="achados" aria-labelledby="achados-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="achados-title">Um achado, uma explicação</h2>
+          <p class="lead">O relatório mostra o trecho original ao lado do motivo do alerta.</p>
+        </div>
+        <figure class="diff" id="prova">
+          <p class="diff__reason" id="prova-motivo">Mesmo e-mail, três grafias do nome.</p>
+          <table class="diff__table">
+            <thead>
+              <tr><th scope="col" data-label="Linha">Linha</th><th scope="col" data-label="No arquivo">No arquivo</th></tr>
+            </thead>
+            <tbody id="prova-corpo">
+              <tr>
+                <th scope="row" data-label="Linha"><span class="measured">12</span></th>
+                <td data-label="No arquivo"><span class="measured">example.com</span>, Ana Souza</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Linha"><span class="measured">19</span></th>
+                <td data-label="No arquivo"><span class="measured">example.com</span>, Ana de Souza</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Linha"><span class="measured">27</span></th>
+                <td data-label="No arquivo"><span class="measured">example.com</span>, A. Souza</td>
+              </tr>
+            </tbody>
+          </table>
+          <figcaption id="prova-nota">Exemplo com dados fictícios de clientes_exemplo.csv.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="verificacoes-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="verificacoes-title">O que a auditoria verifica</h2>
+        </div>
+        <ul class="checks">
+          <li>
+            <h3>Duplicidades prováveis</h3>
+            <p>O mesmo valor em colunas de texto, e-mail ou telefone. A prova mostra as linhas e as grafias originais.</p>
+          </li>
+          <li>
+            <h3>Diferenças entre planilhas</h3>
+            <p>Registros presentes só em um arquivo, valores alterados e registros que permaneceram iguais. A chave usada fica indicada no relatório.</p>
+          </li>
+          <li>
+            <h3>Campos vazios e formatos inválidos</h3>
+            <p>Células sem valor, e-mails fora do formato e telefones com quantidade de dígitos improvável. Cada achado traz a coluna e a linha.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section statement" aria-labelledby="limite-title">
+      <div class="container">
+        <h2 id="limite-title" class="statement__text">Nada muda no seu arquivo sem o seu aval.</h2>
+        <p>O relatório sinaliza e explica. A edição, linha por linha, continua com você.</p>
+      </div>
+    </section>
+
+    <section class="section faq" id="perguntas" aria-labelledby="perguntas-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="perguntas-title">Limites da análise</h2>
+        </div>
+        <div class="faq__rows">
+          <details>
+            <summary>O GO SOLO corrige meus dados?</summary>
+            <p>Não. O relatório aponta os trechos e explica o motivo. A edição do arquivo continua com você.</p>
+          </details>
+          <details>
+            <summary>Meus arquivos saem do computador?</summary>
+            <p>Não. A leitura acontece no navegador e nenhum arquivo é enviado.</p>
+          </details>
+          <details>
+            <summary>Preciso instalar algo ou saber SQL?</summary>
+            <p>Não. Abra a página, escolha um CSV ou XLSX e leia o relatório.</p>
+          </details>
+          <details>
+            <summary>Posso comparar duas versões de uma planilha?</summary>
+            <p>Pode. Escolha o primeiro arquivo, use “Comparar arquivo” e defina a chave em “Chave para comparar”. A comparação usa a coluna escolhida (por padrão, a primeira) e o relatório informa qual foi utilizada. Ela aponta linhas que só existem em cada arquivo e células alteradas.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="close" aria-labelledby="close-title">
+      <div class="container close__inner">
+        <h2 id="close-title">Traga seu CSV ou XLSX</h2>
+        <p id="fecho-nota">O relatório acima é um exemplo do formato da análise.</p>
+        <button class="btn btn--quiet" type="button" data-pick>Escolher arquivo</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a class="footer__brand" href="#topo" aria-label="GO SOLO, voltar ao início">
+        <svg class="brand__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4.5" y="5" width="15" height="10" rx="1.5"/>
+          <path d="M3 18.5h18l-1.5-3.5H4.5L3 18.5Z"/>
+          <path d="M10 18.5h4"/>
+        </svg>
+        <span>GO SOLO</span>
+      </a>
+      <nav class="footer__links" aria-label="Links do rodapé">
+        <a href="#achados">O que encontra</a>
+        <a href="#perguntas">Perguntas</a>
+        <a href="#topo">Voltar ao topo</a>
+      </nav>
+      <p class="footer__legal">GO SOLO. Encontrar, explicar, decidir.</p>
+    </div>
+  </footer>
+
+  <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+  <script defer src="./vendor/papaparse.min.js"></script>
+  <script defer src="./vendor/xlsx.mini.min.js"></script>
+  <script src="./script.js" defer></script>
+</body>
+</html>
