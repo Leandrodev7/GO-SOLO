@@ -2,6 +2,10 @@
 (() => {
   'use strict';
 
+  const MAX_FILE_BYTES = 10 * 1024 * 1024;
+  const MAX_DATA_ROWS = 25000;
+  const MAX_COLUMNS = 100;
+
   const fileInput = document.getElementById('file-input');
   const compareInput = document.getElementById('compare-input');
   const statusLines = document.querySelectorAll('[data-file-status]');
@@ -68,6 +72,8 @@
       .map((row) => Array.isArray(row) ? row.map((cell) => cell == null ? '' : String(cell).trim()) : [])
       .filter((row) => row.some((cell) => cell !== ''));
     if (!clean.length) throw new Error('vazio');
+    if (clean.length - 1 > MAX_DATA_ROWS) throw new Error('limite-linhas');
+    if (clean[0].length > MAX_COLUMNS) throw new Error('limite-colunas');
 
     const seen = new Map();
     const headers = clean[0].map((header, index) => {
@@ -88,6 +94,11 @@
 
   function readFile(file) {
     return new Promise((resolve, reject) => {
+      if (!file || file.size > MAX_FILE_BYTES) {
+        reject(new Error('limite-tamanho'));
+        return;
+      }
+
       const reader = new FileReader();
       reader.onerror = () => reject(new Error('leitura'));
       reader.onload = () => {
